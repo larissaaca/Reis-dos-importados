@@ -1,0 +1,19 @@
+{
+  "name": "reis-dos-importados-backend",
+  "version": "2.0.0",
+  "description": "API do e-commerce Reis dos Importados (Node.js + Express + PostgreSQL)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:setup": "node src/database/configurar.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "pg": "^8.16.0"
+  }
+}

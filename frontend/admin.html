@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel administrativo | Reis dos Importados</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="barra-topo">
+    <a href="index.html" class="marca-topo">Reis dos Importados</a>
+    <div id="areaUsuario" class="area-usuario"></div>
+</nav>
+
+<main class="conteudo">
+
+    <h2>⚙️ Painel administrativo</h2>
+
+    <div id="acessoNegado" class="sem-produto" hidden></div>
+
+    <div id="painel" hidden>
+
+        <div class="abas">
+            <button type="button" class="aba ativa" data-aba="abaIndicadores">Indicadores</button>
+            <button type="button" class="aba" data-aba="abaProdutos">Produtos</button>
+            <button type="button" class="aba" data-aba="abaEstoque">Estoque</button>
+            <button type="button" class="aba" data-aba="abaMovimentacoes">Histórico de estoque</button>
+            <button type="button" class="aba" data-aba="abaPedidos">Pedidos</button>
+        </div>
+
+        <section id="abaIndicadores" class="painel-aba">
+            <div class="indicadores" id="indicadores"></div>
+            <p class="observacao">
+                Critério de estoque baixo: saldo maior que zero e menor ou igual ao estoque mínimo definido para cada produto.
+            </p>
+        </section>
+
+        <section id="abaProdutos" class="painel-aba" hidden>
+
+            <form id="formProduto" class="formulario formulario-largo" novalidate>
+
+                <h3 id="tituloFormProduto">Cadastrar produto</h3>
+
+                <input type="hidden" id="produtoId">
+
+                <div class="grade-campos">
+
+                    <div>
+                        <label for="produtoNome">Nome</label>
+                        <input type="text" id="produtoNome">
+                    </div>
+
+                    <div>
+                        <label for="produtoCategoria">Categoria</label>
+                        <select id="produtoCategoria"></select>
+                    </div>
+
+                    <div>
+                        <label for="produtoPreco">Preço (R$)</label>
+                        <input type="number" id="produtoPreco" min="0.01" step="0.01">
+                    </div>
+
+                    <div>
+                        <label for="produtoEstoque">Estoque inicial</label>
+                        <input type="number" id="produtoEstoque" min="0" step="1" value="0">
+                    </div>
+
+                    <div>
+                        <label for="produtoEstoqueMinimo">Estoque mínimo</label>
+                        <input type="number" id="produtoEstoqueMinimo" min="0" step="1" value="2">
+                    </div>
+
+                    <div>
+                        <label for="produtoImagem">Imagem (caminho ou URL)</label>
+                        <input type="text" id="produtoImagem" placeholder="imagens/produto.jpeg">
+                    </div>
+
+                </div>
+
+                <p class="observacao" id="obsEstoque" hidden>
+                    O saldo de estoque de um produto já cadastrado é alterado pela aba Estoque, para que toda alteração fique registrada no histórico.
+                </p>
+
+                <p class="erro-geral" id="erroProduto"></p>
+
+                <div class="acoes-formulario">
+                    <button type="submit" class="btn" id="botaoSalvarProduto">Cadastrar produto</button>
+                    <button type="button" class="btn btn-secundario" id="botaoCancelarEdicao" hidden>Cancelar edição</button>
+                </div>
+
+            </form>
+
+            <form id="formCategoria" class="formulario formulario-largo formulario-linha" novalidate>
+                <label for="categoriaNome">Nova categoria</label>
+                <input type="text" id="categoriaNome" placeholder="Ex.: Maquiagem">
+                <button type="submit" class="btn">Adicionar categoria</button>
+            </form>
+
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Imagem</th>
+                            <th>Nome</th>
+                            <th>Categoria</th>
+                            <th>Preço</th>
+                            <th>Estoque</th>
+                            <th>Situação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaProdutos"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section id="abaEstoque" class="painel-aba" hidden>
+
+            <form id="formMovimentacao" class="formulario formulario-largo" novalidate>
+
+                <h3>Registrar movimentação</h3>
+
+                <div class="grade-campos">
+
+                    <div>
+                        <label for="movProduto">Produto</label>
+                        <select id="movProduto"></select>
+                    </div>
+
+                    <div>
+                        <label for="movTipo">Tipo</label>
+                        <select id="movTipo">
+                            <option value="ENTRADA">Entrada (reposição)</option>
+                            <option value="SAIDA">Saída administrativa</option>
+                            <option value="AJUSTE">Ajuste de inventário</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="movQuantidade" id="rotuloQuantidade">Quantidade</label>
+                        <input type="number" id="movQuantidade" min="0" step="1">
+                    </div>
+
+                    <div>
+                        <label for="movMotivo" id="rotuloMotivo">Motivo (opcional)</label>
+                        <input type="text" id="movMotivo" maxlength="255">
+                    </div>
+
+                </div>
+
+                <p class="observacao" id="saldoAtual"></p>
+
+                <p class="erro-geral" id="erroMovimentacao"></p>
+
+                <button type="submit" class="btn">Registrar movimentação</button>
+
+            </form>
+
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th>Saldo</th>
+                            <th>Mínimo</th>
+                            <th>Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaEstoque"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section id="abaMovimentacoes" class="painel-aba" hidden>
+
+            <div class="controles controles-admin">
+                <select id="filtroMovProduto">
+                    <option value="">Todos os produtos</option>
+                </select>
+                <select id="filtroMovTipo">
+                    <option value="">Todos os tipos</option>
+                    <option value="ENTRADA">Entrada</option>
+                    <option value="SAIDA">Saída</option>
+                    <option value="AJUSTE">Ajuste</option>
+                </select>
+            </div>
+
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Produto</th>
+                            <th>Tipo</th>
+                            <th>Quantidade</th>
+                            <th>Saldo anterior</th>
+                            <th>Saldo resultante</th>
+                            <th>Responsável</th>
+                            <th>Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaMovimentacoes"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section id="abaPedidos" class="painel-aba" hidden>
+            <div id="listaPedidosAdmin"></div>
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    Reis dos Importados © 2026
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/pedidos.js"></script>
+<script src="js/admin.js"></script>
+
+</body>
+</html>
